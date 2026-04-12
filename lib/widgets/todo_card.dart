@@ -107,7 +107,6 @@ class _TodoCardState extends State<TodoCard>
             child: IntrinsicHeight(
               child: Row(
                 children: [
-                  // Priority bar
                   Container(
                     width: 4,
                     decoration: BoxDecoration(
@@ -124,7 +123,6 @@ class _TodoCardState extends State<TodoCard>
                           horizontal: 14, vertical: 11),
                       child: Row(
                         children: [
-                          // Checkbox
                           GestureDetector(
                             onTap: widget.onToggle,
                             child: AnimatedContainer(
@@ -152,7 +150,6 @@ class _TodoCardState extends State<TodoCard>
                             ),
                           ),
                           const SizedBox(width: 12),
-                          // Text
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,7 +175,6 @@ class _TodoCardState extends State<TodoCard>
                                         ),
                                       ),
                                     ),
-                                    // Daily badge
                                     if (widget.todo.isDaily) ...[
                                       const SizedBox(width: 6),
                                       Container(
@@ -194,7 +190,7 @@ class _TodoCardState extends State<TodoCard>
                                                 .withValues(alpha: 0.3),
                                           ),
                                         ),
-                                        child: const Row(
+                                        child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(
@@ -202,7 +198,7 @@ class _TodoCardState extends State<TodoCard>
                                               size: 10,
                                               color: AppTheme.catPurple,
                                             ),
-                                            SizedBox(width: 3),
+                                            const SizedBox(width: 3),
                                             Text(
                                               'Diária',
                                               style: TextStyle(

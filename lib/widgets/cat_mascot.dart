@@ -76,7 +76,6 @@ class _CatPainter extends CustomPainter {
     final white = Paint()..color = Colors.white;
     final dark = Paint()..color = const Color(0xFF2A1A0A).withValues(alpha: 0.85);
 
-    // Body
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(center: Offset(s * .5, s * .63), width: s * .58, height: s * .5),
@@ -84,7 +83,6 @@ class _CatPainter extends CustomPainter {
       ),
       body,
     );
-    // Head
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(center: Offset(s * .5, s * .36), width: s * .54, height: s * .46),
@@ -92,7 +90,6 @@ class _CatPainter extends CustomPainter {
       ),
       body,
     );
-    // Ears
     void ear(List<Offset> pts, Paint p) {
       final path = Path()..addPolygon(pts, true);
       canvas.drawPath(path, p);
@@ -102,7 +99,6 @@ class _CatPainter extends CustomPainter {
     ear([Offset(s*.78,s*.18),Offset(s*.9,s*.02),Offset(s*.66,s*.16)], body);
     ear([Offset(s*.78,s*.17),Offset(s*.86,s*.06),Offset(s*.69,s*.17)], bodyDark);
 
-    // Eyes
     final er = s * .065;
     final le = Offset(s * .36, s * .34);
     final re = Offset(s * .64, s * .34);
@@ -119,20 +115,17 @@ class _CatPainter extends CustomPainter {
       canvas.drawOval(Rect.fromCenter(center: re, width: er*2.2, height: er*2.2*(1-blink)), blinkPaint);
     }
 
-    // Nose
     final nose = Paint()..color = const Color(0xFFFF6B9D);
     final np = Path()
       ..moveTo(s*.5, s*.43)..lineTo(s*.46, s*.47)..lineTo(s*.54, s*.47)..close();
     canvas.drawPath(np, nose);
 
-    // Mouth
     final mouth = Paint()
       ..color = dark.color..style = PaintingStyle.stroke
       ..strokeWidth = s*.025..strokeCap = StrokeCap.round;
     canvas.drawLine(Offset(s*.5,s*.47), Offset(s*.44,s*.51), mouth);
     canvas.drawLine(Offset(s*.5,s*.47), Offset(s*.56,s*.51), mouth);
 
-    // Whiskers
     final wh = Paint()
       ..color = dark.color.withValues(alpha: 0.4)..style = PaintingStyle.stroke
       ..strokeWidth = s*.014..strokeCap = StrokeCap.round;
@@ -145,7 +138,6 @@ class _CatPainter extends CustomPainter {
       [Offset(s*.86,s*.52),Offset(s*.58,s*.51)],
     ]) canvas.drawLine(pts[0], pts[1], wh);
 
-    // Tail
     final tail = Paint()
       ..color = bodyDark.color..style = PaintingStyle.stroke
       ..strokeWidth = s*.075..strokeCap = StrokeCap.round;
@@ -153,12 +145,10 @@ class _CatPainter extends CustomPainter {
       ..quadraticBezierTo(s*1.05,s*.75,s*.9,s*.55);
     canvas.drawPath(tp, tail);
 
-    // Belly
     canvas.drawOval(
       Rect.fromCenter(center: Offset(s*.5,s*.68), width: s*.28, height: s*.22),
       Paint()..color = Colors.white.withValues(alpha: 0.28),
     );
-    // Paws
     for (var cx in [s*.36, s*.58]) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(

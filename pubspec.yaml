@@ -16,6 +16,7 @@ dependencies:
   google_fonts: ^6.1.0
   uuid: ^4.2.1
   cupertino_icons: ^1.0.6
+  sqflite: ^2.3.2
 
 dev_dependencies:
   flutter_test:

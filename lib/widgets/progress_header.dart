@@ -71,7 +71,6 @@ class ProgressHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                // Main progress bar
                 Stack(children: [
                   Container(
                     height: 6,
@@ -87,7 +86,7 @@ class ProgressHeader extends StatelessWidget {
                     child: Container(
                       height: 6,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [AppTheme.catOrange, AppTheme.catPink],
                         ),
                         borderRadius: BorderRadius.circular(3),
@@ -95,7 +94,6 @@ class ProgressHeader extends StatelessWidget {
                     ),
                   ),
                 ]),
-                // Daily task mini-indicator
                 if (dailyTotal > 0) ...[
                   const SizedBox(height: 8),
                   Row(

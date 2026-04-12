@@ -31,7 +31,6 @@ class _HomeScreenState extends State<HomeScreen> {
   StreamSubscription? _shakeSub;
   bool _showShakeOverlay = false;
 
-  // Shake detection parameters
   static const double _shakeThreshold = 25.0;
   static const int _shakeCooldownMs = 2000;
   DateTime _lastShake = DateTime(2000);
@@ -42,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _provider.addListener(() => setState(() {}));
     _search.addListener(() => _provider.setSearchQuery(_search.text));
     _initShakeDetector();
+    _provider.init();
   }
 
   void _initShakeDetector() {
@@ -78,11 +78,11 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: Colors.transparent,
       builder: (_) => AddTodoSheet(
         todo: todo,
-        onSave: (t) {
+        onSave: (t) async {
           if (todo != null) {
-            _provider.updateTodo(t);
+            await _provider.updateTodo(t);
           } else {
-            _provider.addTodo(t);
+            await _provider.addTodo(t);
             HapticFeedback.lightImpact();
           }
         },
@@ -90,8 +90,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _confirmClear() {
-    _provider.shakeClear();
+  Future<void> _confirmClear() async {
+    await _provider.shakeClear();
     setState(() => _showShakeOverlay = false);
     HapticFeedback.mediumImpact();
     _showSnack('🐾 Whiskers limpou tudo!', AppTheme.catOrange);
@@ -169,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       : const Color(0xFF1A1A2E),
                                 )),
                             Text('Note',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 25,
                                   fontWeight: FontWeight.w800,
                                   color: AppTheme.catOrange,
@@ -214,7 +214,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                     children: [
-                      // Progress
                       ProgressHeader(
                         completed: _provider.completedCount,
                         total: _provider.totalCount,
@@ -224,11 +223,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 12),
 
-                      // Priority legend
                       const PriorityLegend(),
                       const SizedBox(height: 12),
 
-                      // Search
                       TextField(
                         controller: _search,
                         decoration: InputDecoration(
@@ -249,7 +246,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 12),
 
-                      // Filter chips
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(children: [
@@ -268,11 +264,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (_provider.completedCount > 0) ...[
                             const SizedBox(width: 12),
                             GestureDetector(
-                              onTap: () {
-                                _provider.clearCompleted();
+                              onTap: () async {
+                                await _provider.clearCompleted();
                                 HapticFeedback.lightImpact();
                               },
-                              child: const Text(
+                              child: Text(
                                 'Limpar feitas',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -286,18 +282,23 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 10),
 
-                      // Todo items
-                      if (todos.isEmpty)
+                      if (_provider.isLoading)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 40),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (todos.isEmpty)
                         _emptyState()
                       else
                         ...todos.map((todo) => TodoCard(
                           key: Key(todo.id),
                           todo: todo,
-                          onToggle: () {
-                            _provider.toggleTodo(todo.id);
+                          onToggle: () async {
+                            await _provider.toggleTodo(todo.id);
                             HapticFeedback.selectionClick();
                           },
-                          onDelete: () => _provider.deleteTodo(todo.id),
+                          onDelete: () async =>
+                              _provider.deleteTodo(todo.id),
                           onTap: () => _showAddSheet(todo: todo),
                         )),
                     ],
@@ -307,7 +308,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // ── Shake overlay ────────────────────────────────────────
           if (_showShakeOverlay)
             ShakeOverlay(
               onConfirm: _confirmClear,
@@ -317,7 +317,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
 
-      // ── FAB ────────────────────────────────────────────────────
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddSheet(),
         icon: const Icon(Icons.add_rounded),

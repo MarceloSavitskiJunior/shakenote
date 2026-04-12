@@ -68,7 +68,6 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Handle
             Center(
               child: Container(
                 width: 40, height: 4,
@@ -80,7 +79,6 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
               ),
             ),
 
-            // Header
             Row(children: [
               Text(
                 isEdit ? 'Editar tarefa' : 'Nova tarefa',
@@ -93,7 +91,6 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
             ]),
             const SizedBox(height: 20),
 
-            // Title
             TextField(
               controller: _title,
               autofocus: !isEdit,
@@ -105,7 +102,6 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
             ),
             const SizedBox(height: 12),
 
-            // Description
             TextField(
               controller: _desc,
               maxLines: 2,
@@ -117,7 +113,6 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
             ),
             const SizedBox(height: 20),
 
-            // Daily toggle
             GestureDetector(
               onTap: () => setState(() => _isDaily = !_isDaily),
               child: AnimatedContainer(
@@ -168,7 +163,6 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
                       ],
                     ),
                   ),
-                  // Toggle switch visual
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     width: 44,
@@ -201,10 +195,8 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
             ),
             const SizedBox(height: 20),
 
-            // Priority label
             _sectionLabel('Prioridade', isDark),
             const SizedBox(height: 10),
-            // Priority legend inline
             Row(children: [
               _legendDot(AppTheme.priorityHigh, 'Alta'),
               const SizedBox(width: 14),
@@ -261,7 +253,6 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
             ),
             const SizedBox(height: 20),
 
-            // Category
             _sectionLabel('Categoria', isDark),
             const SizedBox(height: 10),
             Wrap(
@@ -302,7 +293,6 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
             ),
             const SizedBox(height: 28),
 
-            // Save button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
