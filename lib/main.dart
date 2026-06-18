@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'models/app_settings.dart';
 import 'theme/app_theme.dart';
 import 'providers/achievements_provider.dart';
+import 'providers/todo_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/achievements_screen.dart';
@@ -77,6 +78,14 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
+  final _todoProvider = TodoProvider();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.achievements.init();
+    _todoProvider.achievementsProvider = widget.achievements;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +94,7 @@ class _AppShellState extends State<AppShell> {
 
     final screens = [
       HomeScreen(
+        provider: _todoProvider,
         onToggleTheme: widget.onToggleTheme,
         themeMode: widget.themeMode,
       ),

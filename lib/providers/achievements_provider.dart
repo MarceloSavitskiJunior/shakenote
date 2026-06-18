@@ -1,41 +1,19 @@
 import 'package:flutter/material.dart';
-
-class Achievement {
-  final String id;
-  final String title;
-  final String description;
-  final String emoji;
-  final Color color;
-  final int requiredCount;
-  final AchievementType type;
-  bool isUnlocked;
-  int currentProgress;
-
-  Achievement({
-    required this.id,
-    required this.title,
-    required this.description,
-    required this.emoji,
-    required this.color,
-    required this.requiredCount,
-    required this.type,
-    this.isUnlocked = false,
-    this.currentProgress = 0,
-  });
-
-  double get progress =>
-      requiredCount == 0 ? 1.0 : (currentProgress / requiredCount).clamp(0.0, 1.0);
-}
-
-enum AchievementType { totalCompleted, streak, dailyCompleted, totalCreated }
+import '../dao/achievements_dao.dart';
+import '../models/achievements.dart';
 
 class AchievementsProvider extends ChangeNotifier {
-  int totalCompleted = 3;
-  int currentStreak = 2;
-  int dailyCompleted = 1;
-  int totalCreated = 6;
+  final _dao = AchievementDao();
 
-  List<Achievement> get achievements => [
+  List<Achievement> _achievements = [];
+  bool _isLoading = false;
+
+  bool get isLoading    => _isLoading;
+  int get unlockedCount => _achievements.where((a) => a.isUnlocked).length;
+  int get totalCount    => _achievements.length;
+  List<Achievement> get achievements => List.unmodifiable(_achievements);
+
+  static List<Achievement> get _catalogo => [
     Achievement(
       id: 'first_step',
       title: 'Primeiros Passos',
@@ -44,8 +22,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFFFF8C42),
       requiredCount: 1,
       type: AchievementType.totalCompleted,
-      isUnlocked: totalCompleted >= 1,
-      currentProgress: totalCompleted.clamp(0, 1),
     ),
     Achievement(
       id: 'getting_started',
@@ -55,8 +31,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFFFFD700),
       requiredCount: 5,
       type: AchievementType.totalCompleted,
-      isUnlocked: totalCompleted >= 5,
-      currentProgress: totalCompleted.clamp(0, 5),
     ),
     Achievement(
       id: 'productive',
@@ -66,8 +40,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFFFF6B35),
       requiredCount: 20,
       type: AchievementType.totalCompleted,
-      isUnlocked: totalCompleted >= 20,
-      currentProgress: totalCompleted.clamp(0, 20),
     ),
     Achievement(
       id: 'centurion',
@@ -77,8 +49,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFFFFD700),
       requiredCount: 100,
       type: AchievementType.totalCompleted,
-      isUnlocked: totalCompleted >= 100,
-      currentProgress: totalCompleted.clamp(0, 100),
     ),
     Achievement(
       id: 'streak_3',
@@ -88,8 +58,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFF9B5DE5),
       requiredCount: 3,
       type: AchievementType.streak,
-      isUnlocked: currentStreak >= 3,
-      currentProgress: currentStreak.clamp(0, 3),
     ),
     Achievement(
       id: 'streak_7',
@@ -99,8 +67,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFF9B5DE5),
       requiredCount: 7,
       type: AchievementType.streak,
-      isUnlocked: currentStreak >= 7,
-      currentProgress: currentStreak.clamp(0, 7),
     ),
     Achievement(
       id: 'streak_30',
@@ -110,8 +76,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFF00B4D8),
       requiredCount: 30,
       type: AchievementType.streak,
-      isUnlocked: currentStreak >= 30,
-      currentProgress: currentStreak.clamp(0, 30),
     ),
     Achievement(
       id: 'daily_hero',
@@ -121,8 +85,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFFFF6B9D),
       requiredCount: 1,
       type: AchievementType.dailyCompleted,
-      isUnlocked: dailyCompleted >= 1,
-      currentProgress: dailyCompleted.clamp(0, 1),
     ),
     Achievement(
       id: 'planner',
@@ -132,8 +94,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFF52B788),
       requiredCount: 10,
       type: AchievementType.totalCreated,
-      isUnlocked: totalCreated >= 10,
-      currentProgress: totalCreated.clamp(0, 10),
     ),
     Achievement(
       id: 'organizer',
@@ -143,8 +103,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFF52B788),
       requiredCount: 50,
       type: AchievementType.totalCreated,
-      isUnlocked: totalCreated >= 50,
-      currentProgress: totalCreated.clamp(0, 50),
     ),
     Achievement(
       id: 'cat_friend',
@@ -154,8 +112,6 @@ class AchievementsProvider extends ChangeNotifier {
       color: const Color(0xFFFF8C42),
       requiredCount: 1,
       type: AchievementType.totalCreated,
-      isUnlocked: true,
-      currentProgress: 1,
     ),
     Achievement(
       id: 'shaker',
@@ -164,12 +120,85 @@ class AchievementsProvider extends ChangeNotifier {
       emoji: '📳',
       color: const Color(0xFFFF9F1C),
       requiredCount: 5,
-      type: AchievementType.totalCompleted,
-      isUnlocked: false,
-      currentProgress: 2,
+      type: AchievementType.shakeUsed,
     ),
   ];
 
-  int get unlockedCount => achievements.where((a) => a.isUnlocked).length;
-  int get totalCount => achievements.length;
+  Future<void> init() async {
+    _isLoading = true;
+    notifyListeners();
+
+    _achievements = List.from(_catalogo);
+
+    final rows = await _dao.listarTodos();
+    final Map<String, Map<String, dynamic>> rowsById = {
+      for (final r in rows) r[Achievement.CAMPO_ID] as String: r,
+    };
+
+    for (final a in _achievements) {
+      final row = rowsById[a.id];
+      if (row != null) {
+        a.applyFromMap(row);
+      }
+    }
+
+    final novos = _achievements
+        .where((a) => !rowsById.containsKey(a.id))
+        .toList();
+    if (novos.isNotEmpty) {
+      await _dao.salvarTodos(novos);
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> registrarEvento(AchievementType tipo, int novoValor) async {
+    bool houveMudanca = false;
+
+    for (final a in _achievements) {
+      if (a.type != tipo) continue;
+      if (a.isUnlocked) continue;
+
+      final progresso = novoValor.clamp(0, a.requiredCount);
+      final desbloqueou = progresso >= a.requiredCount;
+
+      if (progresso != a.currentProgress || desbloqueou) {
+        a.currentProgress = progresso;
+        if (desbloqueou) {
+          a.isUnlocked  = true;
+          a.unlockedAt  = DateTime.now();
+        }
+
+        await _dao.atualizarProgresso(
+          a.id,
+          progresso,
+          desbloquear: desbloqueou,
+          unlockedAt: a.unlockedAt,
+        );
+
+        houveMudanca = true;
+      }
+    }
+
+    if (houveMudanca) notifyListeners();
+  }
+
+  Future<void> onTarefaConcluida(int totalConcluidas) =>
+      registrarEvento(AchievementType.totalCompleted, totalConcluidas);
+
+  Future<void> onTarefaCriada(int totalCriadas) =>
+      registrarEvento(AchievementType.totalCreated, totalCriadas);
+
+  Future<void> onStreakAtualizado(int diasSeguidos) =>
+      registrarEvento(AchievementType.streak, diasSeguidos);
+
+  Future<void> onDiariasConcluidas(int vezesCompletouTodas) =>
+      registrarEvento(AchievementType.dailyCompleted, vezesCompletouTodas);
+
+  Future<void> onShakeUsado(int totalShakes) =>
+      registrarEvento(AchievementType.shakeUsed, totalShakes);
+
+  bool isUnlocked(String id) =>
+      _achievements.any((a) => a.id == id && a.isUnlocked);
 }

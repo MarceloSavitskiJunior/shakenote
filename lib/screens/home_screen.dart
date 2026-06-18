@@ -12,11 +12,13 @@ import '../widgets/progress_header.dart';
 import '../widgets/priority_legend.dart';
 
 class HomeScreen extends StatefulWidget {
+  final TodoProvider provider;
   final VoidCallback onToggleTheme;
   final ThemeMode themeMode;
 
   const HomeScreen({
     super.key,
+    required this.provider,
     required this.onToggleTheme,
     required this.themeMode,
   });
@@ -26,7 +28,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final TodoProvider _provider = TodoProvider();
+  late final TodoProvider _provider;
   final TextEditingController _search = TextEditingController();
   StreamSubscription? _shakeSub;
   bool _showShakeOverlay = false;
@@ -38,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _provider = widget.provider;
     _provider.addListener(() => setState(() {}));
     _search.addListener(() => _provider.setSearchQuery(_search.text));
     _initShakeDetector();

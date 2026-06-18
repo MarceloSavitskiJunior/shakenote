@@ -1,14 +1,19 @@
 import 'package:flutter/foundation.dart';
+import '../models/achievements.dart';
 import '../models/todo.dart';
 import '../dao/todo_dao.dart';
+import '../providers/achievements_provider.dart';
 
 class TodoProvider extends ChangeNotifier {
   final _dao = TodoDao();
+
+  AchievementsProvider? achievementsProvider;
 
   List<Todo> _todos = [];
   String _filter = 'all';
   String _searchQuery = '';
   bool _isLoading = false;
+  int _shakeCount = 0;
 
   bool get isLoading => _isLoading;
   String get filter => _filter;
@@ -49,55 +54,12 @@ class TodoProvider extends ChangeNotifier {
   Future<void> init() async {
     await _dao.resetarDiariasVencidas();
     await _carregarTodos();
-    await _inserirDadosIniciais();
-  }
-
-  Future<void> _inserirDadosIniciais() async {
-    if (_todos.isNotEmpty) return;
-    final exemplos = [
-      Todo(
-        title: 'Dar comida ao Whiskers 🐱',
-        description: 'Não esquecer a ração premium',
-        priority: TodoPriority.high,
-        category: 'Pets',
-        isDaily: true,
-      ),
-      Todo(
-        title: 'Reunião de equipe',
-        description: 'Apresentar resultados do Q3',
-        priority: TodoPriority.high,
-        category: 'Trabalho',
-      ),
-      Todo(
-        title: 'Beber 2L de água 💧',
-        priority: TodoPriority.medium,
-        category: 'Saúde',
-        isDaily: true,
-      ),
-      Todo(
-        title: 'Comprar petiscos de gato',
-        priority: TodoPriority.medium,
-        category: 'Compras',
-      ),
-      Todo(
-        title: 'Ler 30 min de Flutter 📖',
-        priority: TodoPriority.low,
-        category: 'Estudo',
-        isDaily: true,
-      ),
-    ];
-    for (final t in exemplos) {
-      await _dao.salvar(t);
-    }
-    await _carregarTodos();
   }
 
   Future<void> _carregarTodos() async {
     _isLoading = true;
     notifyListeners();
-
     _todos = await _dao.listar();
-
     _isLoading = false;
     notifyListeners();
   }
@@ -115,6 +77,13 @@ class TodoProvider extends ChangeNotifier {
   Future<void> addTodo(Todo todo) async {
     await _dao.salvar(todo);
     await _carregarTodos();
+
+    final total = await _dao.contarTotal();
+    achievementsProvider?.onTarefaCriada(total);
+
+    if (todo.category == 'Pets') {
+      achievementsProvider?.registrarEvento(AchievementType.totalCreated, 1);
+    }
   }
 
   Future<void> toggleTodo(String id) async {
@@ -132,6 +101,16 @@ class TodoProvider extends ChangeNotifier {
     await _dao.salvar(updated);
     _todos[index] = updated;
     notifyListeners();
+
+    if (nowCompleted) {
+      final totalDone = await _dao.contarConcluidas();
+      achievementsProvider?.onTarefaConcluida(totalDone);
+
+      final todasDiarias = _todos.where((t) => t.isDaily).every((t) => t.isCompleted);
+      if (todasDiarias && dailyCount > 0) {
+        achievementsProvider?.onDiariasConcluidas(1);
+      }
+    }
   }
 
   Future<void> deleteTodo(String id) async {
@@ -158,6 +137,9 @@ class TodoProvider extends ChangeNotifier {
   Future<void> shakeClear() async {
     await _dao.excluirTodos();
     _todos.clear();
+    _shakeCount++;
     notifyListeners();
+
+    achievementsProvider?.onShakeUsado(_shakeCount);
   }
 }
